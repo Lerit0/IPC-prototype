@@ -77,12 +77,26 @@ export const seedTriages = [
   },
 ]
 
-// Clinical data the user has on file (editable in Perfil → Dados clínicos).
+// Clinical data from the patient's SNS health record (read-only in Perfil → Dados clínicos).
+// The app belongs to the SNS, so it reads this instead of asking the user to type it.
 export const seedClinical = {
-  conditions: [{ id: 'c1', pt: 'Hipertensão arterial', en: 'High blood pressure' }],
-  medication: [{ id: 'm1', pt: 'Lisinopril 10 mg', en: 'Lisinopril 10 mg' }],
+  conditions: [
+    {
+      id: 'c1', pt: 'Hipertensão arterial', en: 'High blood pressure',
+      detail: { pt: 'Diagnosticada em 2019 · Medicina Geral e Familiar', en: 'Diagnosed in 2019 · General practice' },
+    },
+  ],
+  medication: [
+    {
+      id: 'm1', pt: 'Lisinopril 10 mg', en: 'Lisinopril 10 mg',
+      detail: { pt: '1 comprimido por dia, de manhã · receita ativa', en: '1 tablet a day, in the morning · active prescription' },
+    },
+  ],
   allergies: [],
 }
+
+// When the record was last synchronised with the SNS.
+export const clinicalSyncedAt = '2026-11-28'
 
 // Seed entries are bilingual; things the user typed are plain strings.
 export function localized(value, lang) {
@@ -92,4 +106,8 @@ export function localized(value, lang) {
 
 export function itemLabel(item, lang) {
   return item.text ?? item[lang] ?? item.pt
+}
+
+export function itemDetail(item, lang) {
+  return item.detail ? localized(item.detail, lang) : ''
 }

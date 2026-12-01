@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { Wand2 } from 'lucide-react'
+import { ArrowLeft, Wand2 } from 'lucide-react'
 import Screen from '../../components/Screen.jsx'
 import ProgressPhases from '../../components/ProgressPhases.jsx'
 import AIBadge from '../../components/AIBadge.jsx'
@@ -8,6 +8,7 @@ import AnswerInput from '../../components/AnswerInput.jsx'
 import { useSettings } from '../../context/SettingsContext.jsx'
 import { useSession } from '../../context/SessionContext.jsx'
 import { buildQuestions, decideOutcome, essentialCount } from '../../data/questions.js'
+import { outcomeRoutes } from '../../data/outcomes.js'
 
 export default function Question() {
   const index = Number(useParams().index)
@@ -39,6 +40,8 @@ export default function Question() {
     if (autoRead && question) speak(`${question.title[lang]}. ${question.help?.[lang] ?? ''}`)
   }, [question?.id, autoRead]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Once submitted, the answers are locked: show the result instead.
+  if (triage.submitted) return <Navigate to={outcomeRoutes[triage.result.outcome]} replace />
   if (!triage.description.trim()) return <Navigate to="/triagem" replace />
   if (!question) return <Navigate to="/triagem/rever" replace />
 
@@ -52,6 +55,11 @@ export default function Question() {
   function change(next) {
     setAnswer(question.id, next)
     if (prefilled) updateTriage({ prefilled: { ...triage.prefilled, [question.id]: false } })
+  }
+
+  // Answers can be changed until the triage is submitted: go back one question at a time.
+  function previous() {
+    navigate(index > 0 ? `/triagem/pergunta/${index - 1}` : '/triagem')
   }
 
   function next() {
@@ -70,9 +78,20 @@ export default function Question() {
       header={{ title: t('nav.triage'), back: true }}
       footer={
         <div className="stack" style={{ gap: 'var(--sp-2)' }}>
-          <button className="btn btn--primary btn--block" disabled={!answered && !question.optional} onClick={next}>
-            {fromReview ? t('triage.saveChange') : t('common.continue')}
-          </button>
+          {fromReview ? (
+            <button className="btn btn--primary btn--block" disabled={!answered && !question.optional} onClick={next}>
+              {t('triage.saveChange')}
+            </button>
+          ) : (
+            <div className="nav-pair">
+              <button className="btn btn--secondary" onClick={previous}>
+                <ArrowLeft size={18} aria-hidden="true" /> {t('triage.previous')}
+              </button>
+              <button className="btn btn--primary" disabled={!answered && !question.optional} onClick={next}>
+                {t('common.continue')}
+              </button>
+            </div>
+          )}
           {question.optional && !answered && (
             <button className="btn btn--ghost btn--block" onClick={next}>{t('triage.skip')}</button>
           )}

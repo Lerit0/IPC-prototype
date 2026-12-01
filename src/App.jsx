@@ -24,6 +24,8 @@ import History from './screens/history/History.jsx'
 import HistoryDetail from './screens/history/HistoryDetail.jsx'
 import Profile from './screens/profile/Profile.jsx'
 import ClinicalData from './screens/profile/ClinicalData.jsx'
+import Faq from './screens/profile/Faq.jsx'
+import About from './screens/profile/About.jsx'
 
 export default function App() {
   const { pathname } = useLocation()
@@ -54,6 +56,8 @@ export default function App() {
         <Route path="/historico/:id" element={<HistoryDetail />} />
         <Route path="/perfil" element={<Profile />} />
         <Route path="/perfil/dados-clinicos" element={<ClinicalData />} />
+        <Route path="/perfil/perguntas-frequentes" element={<Faq />} />
+        <Route path="/perfil/sobre" element={<About />} />
         <Route path="/chamada/:service" element={<SimulatedCall />} />
       </Routes>
       {!hideNav && <BottomNav />}

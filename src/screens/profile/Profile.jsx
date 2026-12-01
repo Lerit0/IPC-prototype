@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom'
-import { BookOpen, ChevronRight, ClipboardList, Lock, Phone } from 'lucide-react'
+import { BookOpen, ChevronRight, CircleHelp, ClipboardList, Info, Lock, Phone } from 'lucide-react'
 import Screen from '../../components/Screen.jsx'
 import { useSettings } from '../../context/SettingsContext.jsx'
 import { useSession } from '../../context/SessionContext.jsx'
@@ -106,6 +106,26 @@ export default function Profile() {
             <ChevronRight aria-hidden="true" />
           </div>
         </button>
+        <Link to="/perfil/perguntas-frequentes" className="card card--link">
+          <div className="row">
+            <span className="icon-bubble"><CircleHelp size={22} aria-hidden="true" /></span>
+            <div className="grow">
+              <strong className="title-l" style={{ fontSize: 'var(--fs-m)' }}>{t('profile.faq')}</strong>
+              <p className="small muted">{t('profile.faqHint')}</p>
+            </div>
+            <ChevronRight aria-hidden="true" />
+          </div>
+        </Link>
+        <Link to="/perfil/sobre" className="card card--link">
+          <div className="row">
+            <span className="icon-bubble"><Info size={22} aria-hidden="true" /></span>
+            <div className="grow">
+              <strong className="title-l" style={{ fontSize: 'var(--fs-m)' }}>{t('profile.about')}</strong>
+              <p className="small muted">{t('profile.aboutHint')}</p>
+            </div>
+            <ChevronRight aria-hidden="true" />
+          </div>
+        </Link>
         <div className="emergency-strip">
           <button className="contact-btn contact-btn--urgent" onClick={() => navigate('/chamada/112')}>
             <span className="row" style={{ gap: 6 }}><Phone size={16} aria-hidden="true" /> {t('home.emergency')}</span>

@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AudioLines, Info } from 'lucide-react'
 import Screen from '../../components/Screen.jsx'
@@ -11,8 +12,13 @@ import { decideOutcome } from '../../data/questions.js'
 
 export default function Describe() {
   const { t } = useSettings()
-  const { triage, updateTriage } = useSession()
+  const { triage, updateTriage, resetTriage } = useSession()
   const navigate = useNavigate()
+
+  // A submitted triage is locked: opening Triagem again starts a new one.
+  useEffect(() => {
+    if (triage.submitted) resetTriage()
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   function next() {
     updateTriage({ method: 'questionnaire' })
