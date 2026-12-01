@@ -1,0 +1,76 @@
+/* Triagem+ design tokens.
+   Calm teal as the brand colour; red is reserved for urgency only.
+   All text/background pairs meet WCAG AA (4.5:1) at body sizes. */
+:root {
+  /* Brand */
+  --c-primary: #0e6b78;
+  --c-primary-strong: #0a525c;
+  --c-primary-soft: #e2f1f2;
+  --c-on-primary: #ffffff;
+
+  /* Neutrals */
+  --c-ink: #13242e;
+  --c-ink-2: #46575f;
+  --c-ink-3: #5e6f79;
+  --c-line: #d9e2e6;
+  --c-line-strong: #b9c7cd;
+  --c-bg: #f3f6f7;
+  --c-surface: #ffffff;
+
+  /* Semantic */
+  --c-urgent: #b3261e;
+  --c-urgent-strong: #8c1d17;
+  --c-urgent-soft: #fcebea;
+  --c-warn: #7a4f00;
+  --c-warn-soft: #fff3d6;
+  --c-ok: #1b6e46;
+  --c-ok-soft: #e3f3ea;
+  /* Manchester triage scale (wristband colours) */
+  --c-mts-red: #b3261e;
+  --c-mts-red-soft: #fcebea;
+  --c-mts-orange: #e8590c;
+  --c-mts-orange-ink: #a63d06;
+  --c-mts-orange-soft: #ffeedd;
+  --c-mts-yellow: #f2b705;
+  --c-mts-yellow-ink: #6b4e00;
+  --c-mts-yellow-soft: #fff6d1;
+  --c-mts-green: #2f9e5b;
+  --c-mts-green-ink: #1b6e46;
+  --c-mts-green-soft: #e3f3ea;
+
+  --c-ai: #5544b8;
+  --c-ai-soft: #eeebfb;
+
+  /* Shape */
+  --radius-s: 10px;
+  --radius-m: 16px;
+  --radius-l: 22px;
+  --radius-pill: 999px;
+  --shadow-1: 0 1px 2px rgba(19, 36, 46, 0.06), 0 2px 8px rgba(19, 36, 46, 0.06);
+  --shadow-2: 0 4px 24px rgba(19, 36, 46, 0.12);
+
+  /* Spacing (rem, so it grows with the text-size setting) */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.25rem;
+  --sp-6: 1.5rem;
+
+  /* Type */
+  --font: 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --fs-xs: 0.8125rem;
+  --fs-s: 0.9375rem;
+  --fs-m: 1rem;
+  --fs-l: 1.25rem;
+  --fs-xl: 1.625rem;
+  --fs-xxl: 2.5rem;
+
+  /* Minimum touch target */
+  --tap: 48px;
+}
+
+/* Text size setting (Tт button): 3 steps */
+html[data-text-size='0'] { font-size: 16px; }
+html[data-text-size='1'] { font-size: 18px; }
+html[data-text-size='2'] { font-size: 20px; }
