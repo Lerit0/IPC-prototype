@@ -22,6 +22,39 @@ function store(key, value) {
   }
 }
 
+// Setting only `utterance.lang` lets the browser fall back to its default voice (often an
+// English or Brazilian one reading Portuguese text). Pick a real voice for the language
+// instead: an exact match (pt-PT / en-GB) first, preferring natural-sounding voices and
+// avoiding novelty ones, then any voice of the same language.
+const speechLang = { pt: 'pt-PT', en: 'en-GB' }
+const preferredVoices = /joana|catarina|raquel|duarte|natural|neural|premium|enhanced|google|microsoft/i
+const noveltyVoices = /eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|bad news|bells|boing|bubbles|cellos|jester|organ|superstar|trinoids|whisper|wobble|zarvox|albert|fred|junior|kathy|ralph/i
+
+function pickVoice(voices, lang) {
+  const target = speechLang[lang].toLowerCase()
+  const base = target.slice(0, 2)
+  const score = (v) => {
+    const code = v.lang.toLowerCase().replace('_', '-')
+    if (!code.startsWith(base)) return -1
+    let n = code === target ? 100 : 10
+    if (lang === 'pt' && code === 'pt-br') n = 5
+    if (preferredVoices.test(v.name)) n += 20
+    if (noveltyVoices.test(v.name)) n -= 30
+    if (v.localService) n += 2
+    return n
+  }
+  let best = null
+  let bestScore = -1
+  for (const v of voices) {
+    const n = score(v)
+    if (n > bestScore) {
+      best = v
+      bestScore = n
+    }
+  }
+  return best
+}
+
 function lookup(dict, path) {
   return path.split('.').reduce((node, part) => (node == null ? node : node[part]), dict)
 }
@@ -33,6 +66,16 @@ export function SettingsProvider({ children }) {
   // Not persisted on purpose: every reload (= every new test participant) sees the tutorial.
   const [onboarded, setOnboarded] = useState(false)
   const [speaking, setSpeaking] = useState(false)
+  const [voices, setVoices] = useState([])
+
+  // The voice list loads asynchronously in most browsers.
+  useEffect(() => {
+    if (!('speechSynthesis' in window)) return
+    const load = () => setVoices(window.speechSynthesis.getVoices())
+    load()
+    window.speechSynthesis.addEventListener('voiceschanged', load)
+    return () => window.speechSynthesis.removeEventListener('voiceschanged', load)
+  }, [])
 
   useEffect(() => store('tp.autoRead', autoRead), [autoRead])
 
@@ -67,14 +110,16 @@ export function SettingsProvider({ children }) {
       if (!('speechSynthesis' in window) || !text) return
       window.speechSynthesis.cancel()
       const utterance = new SpeechSynthesisUtterance(text)
-      utterance.lang = lang === 'pt' ? 'pt-PT' : 'en-GB'
+      const voice = pickVoice(voices.length ? voices : window.speechSynthesis.getVoices(), lang)
+      if (voice) utterance.voice = voice
+      utterance.lang = voice?.lang ?? speechLang[lang]
       utterance.rate = 0.95
       utterance.onend = () => setSpeaking(false)
       utterance.onerror = () => setSpeaking(false)
       setSpeaking(true)
       window.speechSynthesis.speak(utterance)
     },
-    [lang],
+    [lang, voices],
   )
 
   const value = useMemo(

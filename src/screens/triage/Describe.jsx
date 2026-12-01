@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { AudioLines, Info } from 'lucide-react'
+import { Info } from 'lucide-react'
 import Screen from '../../components/Screen.jsx'
 import ProgressPhases from '../../components/ProgressPhases.jsx'
 import VoiceInputButton from '../../components/VoiceInputButton.jsx'
@@ -61,15 +61,6 @@ export default function Describe() {
         />
       </div>
       <WearableCard vitals={triage.vitals} onChange={(vitals) => updateTriage({ vitals })} />
-      <button
-        className="btn btn--ghost assistant-link"
-        onClick={() => {
-          updateTriage({ method: 'voice' })
-          navigate('/assistente')
-        }}
-      >
-        <AudioLines size={18} aria-hidden="true" /> {t('assistant.preferTalking')}
-      </button>
     </Screen>
   )
 }

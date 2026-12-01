@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
-import { ClipboardList, Keyboard, Phone, Send, Undo2, Volume2, VolumeX } from 'lucide-react'
+import { Keyboard, Phone, Send, Undo2, Volume2, VolumeX } from 'lucide-react'
 import Screen from '../../components/Screen.jsx'
 import AIBadge from '../../components/AIBadge.jsx'
 import VoiceInputButton from '../../components/VoiceInputButton.jsx'
@@ -43,8 +43,8 @@ const historyChanges = {
 
 const askMessage = (q, extra = {}) => bot({ question: q, ai: q.adaptive, clinical: q.type === 'confirm', ...extra })
 
-// Opening of the conversation. A description brought from Sintomas or the questionnaire is
-// checked straight away instead of being asked again.
+// Opening of the conversation. A description brought from Sintomas is checked straight away
+// instead of being asked again.
 function opening(description) {
   const greeting = bot({ key: 'assistant.greeting' })
   if (!description.trim()) return { messages: [greeting, bot({ key: 'assistant.askDescribe' })], stage: { type: 'describe' } }
@@ -128,7 +128,7 @@ export default function Assistant() {
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
-  }, [messages, thinking])
+  }, [messages, thinking, typing])
 
   // Leaving the screen stops the voice and any pending reply. (Resetting the spoken set lets
   // React's dev double-mount read the opening again.)
@@ -447,14 +447,6 @@ export default function Assistant() {
     goBack()
   }
 
-  function toQuestionnaire() {
-    stopSpeaking()
-    updateTriage({ method: 'questionnaire', description, answers, prefilled })
-    if (!description.trim() || stage.type === 'describe' || stage.type === 'confirm') return navigate('/triagem')
-    const i = questions.findIndex((q) => answers[q.id] === undefined)
-    navigate(i === -1 ? '/triagem/rever' : `/triagem/pergunta/${i}`)
-  }
-
   function fallbackFor() {
     if (stage.type === 'describe') return t('triage.voiceSample')
     if (stage.type === 'confirm') return t('assistant.sampleConfirm')
@@ -519,18 +511,6 @@ export default function Assistant() {
       footer={
         active && (
           <div className="assistant-footer">
-            {chips && !thinking && (
-              <div className="stack" style={{ gap: 'var(--sp-2)' }}>
-                <div className={`replies ${current?.type === 'scale' ? 'replies--scale' : ''}`} role="group" aria-label={t('assistant.quickReplies')}>
-                  {chips}
-                </div>
-                {canUndo && (
-                  <button className="reply reply--ghost" onClick={undo}>
-                    <Undo2 size={16} aria-hidden="true" /> {t('assistant.undo')}
-                  </button>
-                )}
-              </div>
-            )}
             {typing && (
               <form
                 className="assistant-type"
@@ -538,6 +518,7 @@ export default function Assistant() {
                   e.preventDefault()
                   handleInput(draft)
                   setDraft('')
+                  setTyping(false)
                 }}
               >
                 <input
@@ -570,15 +551,16 @@ export default function Assistant() {
               />
               <button
                 className="round-btn"
-                aria-pressed={!voiceOn}
+                aria-pressed={voiceOn}
                 onClick={() => {
                   if (voiceOn) stopSpeaking()
                   setVoiceOn((v) => !v)
                 }}
-                aria-label={voiceOn ? t('assistant.voiceOff') : t('assistant.voiceOn')}
+                aria-label={t('assistant.autoRead')}
+                title={t('assistant.autoRead')}
               >
                 {voiceOn ? <Volume2 size={22} aria-hidden="true" /> : <VolumeX size={22} aria-hidden="true" />}
-                <span>{voiceOn ? t('assistant.voiceShortOn') : t('assistant.voiceShortOff')}</span>
+                <span>{t('assistant.autoReadShort')}</span>
               </button>
             </div>
           </div>
@@ -587,11 +569,6 @@ export default function Assistant() {
     >
       <div className="assistant__top">
         <AIBadge labelKey="assistant.aiLabel" />
-        {active && (
-          <button className="btn btn--ghost assistant__switch" onClick={toQuestionnaire}>
-            <ClipboardList size={18} aria-hidden="true" /> {t('assistant.toQuestionnaire')}
-          </button>
-        )}
       </div>
 
       <ol className="chat" aria-live="polite">
@@ -628,6 +605,18 @@ export default function Assistant() {
           </li>
         )}
       </ol>
+      {active && chips && !thinking && (
+        <div className="replies-wrap">
+          <div className={`replies ${current?.type === 'scale' ? 'replies--scale' : ''}`} role="group" aria-label={t('assistant.quickReplies')}>
+            {chips}
+          </div>
+          {canUndo && (
+            <button className="reply reply--ghost" onClick={undo}>
+              <Undo2 size={16} aria-hidden="true" /> {t('assistant.undo')}
+            </button>
+          )}
+        </div>
+      )}
       <div ref={endRef} />
     </Screen>
   )
